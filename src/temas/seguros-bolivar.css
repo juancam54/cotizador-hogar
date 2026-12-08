@@ -1,0 +1,39 @@
+/* Tokens de Seguros Bolívar. PROVISIONALES: se reemplazan con las variables del Figma. */
+cotizador-hogar[marca='seguros-bolivar'] {
+  --ch-color-primario: #00693c;
+  --ch-color-sobre-primario: #ffffff;
+  --ch-color-boton: #00693c;
+  --ch-color-boton-activo: #004f2d;
+  --ch-color-sobre-boton: #ffffff;
+  --ch-color-suave: #e6f2ea;
+  --ch-color-fondo: #ffffff;
+  --ch-color-campo: #f5f9f6;
+  --ch-color-texto: #10291d;
+  --ch-color-texto-suave: #4d6357;
+  --ch-color-borde: #84988c;
+  --ch-color-borde-suave: #c9dfd2;
+  --ch-color-error: #b3261e;
+  --ch-color-exito: #00693c;
+  --ch-fuente: 'Urbanist Variable', system-ui, sans-serif;
+  --ch-radio-campo: 12px;
+  --ch-radio-boton: 12px;
+  --ch-radio-panel: 24px;
+
+  /* Escena: la casa en la mañana. */
+  --ch-color-sobre-cielo: #07382a;
+  --ch-cielo-alto: #9fd6ee;
+  --ch-cielo-bajo: #eef8e4;
+  --ch-astro: #ffdf6b;
+  --ch-nube: #ffffff;
+  --ch-trazo: transparent;
+  --ch-trazo-ancho: 0rem;
+  --ch-colina-lejos: #a5d6a0;
+  --ch-colina-medio: #4fae70;
+  --ch-colina-cerca: #0d8650;
+  --ch-foto: none;
+  --ch-casa-pared: #ffffff;
+  --ch-casa-lado: #dfeee6;
+  --ch-casa-techo: #064a31;
+  --ch-ventana: #7fa3ae;
+  --ch-luz: #ffc928;
+}

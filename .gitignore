@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+.vitest/
+
+# Secretos y datos personales
+.env
+.env.*
+!.env.example
+datos/
+
+# El archivo de la API simulada trae las credenciales de prueba
+api/builder-ux-mock.json

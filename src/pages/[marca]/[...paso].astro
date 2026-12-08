@@ -1,0 +1,60 @@
+---
+// /jelpit es el cotizador. /jelpit/gracias es la página a la que vuelve la persona después de pagar.
+// /jelpit/pago es la pantalla de pago de prueba. Solo se usa con SIMULAR_PAGO=true.
+import { MARCAS, NOMBRES_MARCA } from '../../lib/catalogos';
+import '@fontsource-variable/urbanist';
+import '../../temas/todos.css';
+
+const PASOS = { gracias: ['final', 'Tu pago'], pago: ['pago', 'Pago de prueba'] } as const;
+const marca = MARCAS.find((m) => m === Astro.params.marca);
+const nombrePaso = Astro.params.paso;
+const paso =
+  nombrePaso && Object.hasOwn(PASOS, nombrePaso)
+    ? PASOS[nombrePaso as keyof typeof PASOS]
+    : undefined;
+if (!marca || (nombrePaso && !paso))
+  return new Response('Esta página no existe.', {
+    status: 404,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>{paso ? paso[1] : 'Cotiza tu seguro de hogar'} | {NOMBRES_MARCA[marca]}</title>
+  </head>
+  <body>
+    <main>
+      <h1>{paso ? paso[1] : 'Seguro de hogar'}, {NOMBRES_MARCA[marca]}</h1>
+      <cotizador-hogar marca={marca} paso={paso?.[0]}>
+        <span slot="marca">{NOMBRES_MARCA[marca]}</span>
+      </cotizador-hogar>
+      <noscript>Activa JavaScript en tu navegador para cotizar.</noscript>
+    </main>
+    <script>
+      import '../../componentes/cotizador-hogar';
+    </script>
+    <style>
+      body {
+        margin: 0;
+      }
+      /* El título de la página es para los lectores de pantalla. El formulario trae los suyos. */
+      h1 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      cotizador-hogar {
+        min-height: 100svh;
+      }
+    </style>
+  </body>
+</html>

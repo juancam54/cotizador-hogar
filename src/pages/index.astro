@@ -1,0 +1,1216 @@
+---
+// Presentación de la prueba. Sigue el orden del entregable y termina con el formulario funcionando.
+import '@fontsource-variable/host-grotesk';
+import '@fontsource-variable/urbanist';
+import '../temas/todos.css';
+import '../estilos/presentacion.css';
+import { MARCAS, NOMBRES_MARCA } from '../lib/catalogos';
+
+// Enlaces de los anexos. Mientras estén vacíos, dicen que están pendientes. El video se reproduce en la página y su enlace es para el PDF.
+const REPOSITORIO = 'https://github.com/juancam54/cotizador-hogar';
+const VIDEO = 'https://github.com/juancam54/cotizador-hogar/blob/main/public/video/cotizador.mp4';
+
+// Iconos de línea, todos en una cuadrícula de 24.
+const ICONOS = {
+  llave: 'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8M11 12l8-8M15.5 7.5l3 3',
+  servidor: 'M4 4h16v7H4zM4 13h16v7H4zM7.5 7.5h.01M7.5 16.5h.01M11 7.5h5M11 16.5h5',
+  reloj: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7.5V12l3 2',
+  nube: 'M7 18a4 4 0 0 1-.4-8A6 6 0 0 1 18 11a3.5 3.5 0 0 1-.5 7z',
+  tarjeta: 'M3 6h18v12H3zM3 10.5h18M7 14.5h3',
+  permiso:
+    'M12 3l8 3v6c0 4.500-3.300 7.700-8 9-4.700-1.300-8-4.500-8-9V6zM8.500 12l2.500 2.500 4.500-5',
+  ojo: 'M4 4l16 16M9.900 5.700A9.500 9.500 0 0 1 12 5.500c5 0 8.500 4 9.500 6.500a12 12 0 0 1-3 4M6.500 7.500A12 12 0 0 0 2.500 12c1 2.500 4.500 6.500 9.500 6.500 1.500 0 3-.4 4.200-1',
+  candado: 'M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3',
+  limite: 'M4 17a8.500 8.500 0 1 1 16 0M12 15l4-5',
+} as const;
+type Icono = keyof typeof ICONOS;
+const icono = (nombre: Icono) =>
+  `<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONOS[nombre]}"/></svg>`;
+
+const SECCIONES = [
+  ['arquitectura', 'Arquitectura'],
+  ['data-extension', 'Data Extension'],
+  ['componente', 'Componente'],
+  ['fallos', 'Fallos y seguridad'],
+  ['ia', 'Uso de IA'],
+  ['anexos', 'Anexos'],
+];
+
+// [imagen, descripción, título, texto]
+const RETO: [string, string, string, string][] = [
+  [
+    '/capturas/ejemplo-vacio.jpg',
+    'El formulario con una marca inventada',
+    'Adaptarlo a cada marca',
+    'Cambian los colores, la letra y la imagen. Los campos, las validaciones y el envío son los mismos.',
+  ],
+  [
+    '/pruebas/espera.jpg',
+    'Mensaje del cotizador de Jelpit: Recibimos tus datos',
+    'Responder cuando Marketing Cloud falla',
+    'La cotización queda guardada en el servidor y se envía cuando el servicio vuelve. El usuario ve este mensaje.',
+  ],
+  [
+    '/pruebas/cifrado.webp',
+    'Terminal de Visual Studio Code con los datos de una cotización cifrados',
+    'Cuidar los datos personales',
+    'Mientras una cotización espera, la cédula, el celular y el correo están cifrados en la base de datos.',
+  ],
+];
+
+const HERRAMIENTAS: [string, string][] = [
+  ['Astro y Node.js', 'La página y el servidor se escriben con el mismo lenguaje.'],
+  ['Web Component', 'El formulario es una etiqueta HTML propia, así que no depende de Astro.'],
+  ['TypeScript', 'Detecta errores en el código antes de publicarlo.'],
+  ['SQLite', 'Guarda las cotizaciones en espera en un archivo, aunque el servidor se apague.'],
+  ['Mockoon', 'Simula Marketing Cloud y la pasarela de pago, incluidos sus errores.'],
+  ['Vitest', 'Ejecuta las pruebas automáticas.'],
+  ['Claude Code y ChatGPT', 'Código, pruebas e imágenes. El detalle está en Uso de IA.'],
+];
+
+// Capturas reales del proyecto en Visual Studio Code. [id, nombre, archivo, explicación]
+const CODIGO: [string, string, string, string][] = [
+  [
+    'formulario',
+    'El formulario',
+    'src/componentes/cotizador-hogar.ts',
+    'Aquí se envía la cotización. Si el usuario reintenta con los mismos datos, sale la misma clave y el servidor sabe que no es otra.',
+  ],
+  [
+    'marca',
+    'Una marca',
+    'src/temas/jelpit.css',
+    'Cada marca tiene un archivo como este, con sus colores, bordes, letra e imagen.',
+  ],
+  [
+    'servidor',
+    'El servidor',
+    'src/server/cotizador.ts',
+    'Primero guarda la copia cifrada y después intenta enviarla a Marketing Cloud.',
+  ],
+  [
+    'reglas',
+    'Las reglas',
+    'src/lib/validacion.ts',
+    'El navegador y el servidor validan con este mismo archivo.',
+  ],
+  [
+    'reintentos',
+    'Los reintentos',
+    'src/server/marketing-cloud.ts',
+    'Intenta cuatro veces y espera más entre cada una. Si el error no se arregla repitiendo, se detiene.',
+  ],
+];
+
+// Cada etapa: lo que ve el usuario, lo que viaja, lo que hace el servidor y a dónde llega.
+const ETAPAS: {
+  titulo: string;
+  captura: string;
+  alt: string;
+  viaja: string;
+  sube: boolean;
+  hace: Icono;
+  servidor: string;
+  entrega: string;
+  icono: Icono;
+  destino: string;
+  detalle: string;
+}[] = [
+  {
+    titulo: 'El usuario llena sus datos',
+    captura: 'vacio',
+    alt: 'Formulario del cotizador',
+    viaja: 'Sus datos',
+    sube: false,
+    hace: 'permiso',
+    servidor: 'Los revisa otra vez y guarda una copia cifrada.',
+    entrega: 'Copia cifrada',
+    icono: 'reloj',
+    destino: 'Lista de espera',
+    detalle: 'SQLite, en el mismo servidor',
+  },
+  {
+    titulo: 'Ve cuánto le cuesta',
+    captura: 'precio',
+    alt: 'Pantalla con el precio del seguro',
+    viaja: 'El precio',
+    sube: true,
+    hace: 'llave',
+    servidor: 'Pide un token y guarda la cotización. Luego borra la copia.',
+    entrega: 'Una fila',
+    icono: 'nube',
+    destino: 'Marketing Cloud',
+    detalle: 'Data Extension LEADS_HOGAR',
+  },
+  {
+    titulo: 'Paga',
+    captura: 'pago',
+    alt: 'Pantalla de pago de prueba',
+    viaja: 'El enlace de pago',
+    sube: true,
+    hace: 'tarjeta',
+    servidor: 'Calcula el monto y pide el enlace, solo si la fila ya se guardó.',
+    entrega: 'Monto y referencia',
+    icono: 'tarjeta',
+    destino: 'Pasarela de pago',
+    detalle: 'Responde con el enlace',
+  },
+];
+// Cada caso tiene su prueba automática en tests/cotizador.test.ts.
+const DUPLICADOS = [
+  ['Cotiza en Jelpit', 'Se crea su fila.', '1 fila'],
+  [
+    'Hace doble clic en enviar',
+    'El servidor reconoce el mismo envío y lo guarda una vez.',
+    '1 fila',
+  ],
+  ['Cotiza otra vez en Jelpit', 'La llave coincide y se actualiza la misma fila.', '1 fila'],
+  ['Cotiza en Seguros Bolívar', 'Es otra marca, así que se crea otra fila.', '2 filas'],
+];
+
+// Fila que el servidor envió a la API simulada en la prueba de la sección «Pruebas». Los códigos van recortados.
+const FILA: { campos: [string, string][]; titulo: string; texto: string }[] = [
+  {
+    campos: [
+      ['TipoDocumento', 'CC'],
+      ['NumeroDocumento', '1010101010'],
+      ['Marca', 'jelpit'],
+    ],
+    titulo: 'La llave primaria',
+    texto:
+      'La llave son <strong>los tres campos juntos</strong>. Si los tres coinciden, la fila se actualiza y no se duplica. A cambio, no queda el historial.',
+  },
+  {
+    campos: [
+      ['SubscriberKey', 'd71eb5d9…'],
+      ['Correo', 'juan@correo.com'],
+    ],
+    titulo: 'Identificador para los envíos',
+    texto:
+      '<strong>La tabla es sendable.</strong> <code>SubscriberKey</code> se relaciona con el Subscriber Key. Sale del documento, pero sin mostrar la cédula. Así, dos personas pueden compartir correo.',
+  },
+  {
+    campos: [
+      ['LeadId', '22071ee6…'],
+      ['EstadoPago', 'PENDIENTE'],
+    ],
+    titulo: 'La cotización y su pago',
+    texto:
+      'Cada cotización tiene un <strong>código propio y aleatorio</strong>. Es también la referencia que recibe la pasarela.',
+  },
+  {
+    campos: [
+      ['AutorizacionDatos', 'true'],
+      ['FechaAutorizacion', '2026-12-07'],
+      ['VersionPolitica', '1.0'],
+    ],
+    titulo: 'Autorización de datos',
+    texto:
+      'Se guarda <strong>que aceptó, cuándo y qué versión del texto leyó</strong>, para poder demostrarlo como pide la Ley 1581 de 2012. La casilla empieza desmarcada.',
+  },
+  {
+    campos: [['FechaActualizacion', '2026-12-07']],
+    titulo: 'Retención',
+    texto:
+      '<strong>12 meses desde la última cotización.</strong> Un seguro suele durar un año, y así se le puede escribir antes de que renueve. El plazo lo debe validar el área legal.',
+  },
+];
+
+// La tabla se muestra en dos columnas.
+// [campo, tipo, longitud, obligatorio, valor por defecto]
+const CAMPOS: [string, [string, string, string, boolean, string?][]][] = [
+  [
+    'Llave primaria',
+    [
+      ['TipoDocumento', 'Text', '2', true],
+      ['NumeroDocumento', 'Text', '12', true],
+      ['Marca', 'Text', '30', true],
+    ],
+  ],
+  [
+    'Persona',
+    [
+      ['SubscriberKey', 'Text', '64', true],
+      ['LeadId', 'Text', '36', true],
+      ['Nombres', 'Text', '80', true],
+      ['Apellidos', 'Text', '80', true],
+      ['Correo', 'EmailAddress', '254', true],
+      ['Celular', 'Text', '10', true],
+    ],
+  ],
+  [
+    'Inmueble',
+    [
+      ['Ciudad', 'Text', '60', true],
+      ['ValorInmueble', 'Decimal', '12,0', true],
+    ],
+  ],
+  [
+    'Autorización',
+    [
+      ['AutorizacionDatos', 'Boolean', '', true],
+      ['FechaAutorizacion', 'Date', '', true],
+      ['VersionPolitica', 'Text', '10', true],
+    ],
+  ],
+  [
+    'Campaña',
+    [
+      ['UtmSource', 'Text', '100', false],
+      ['UtmMedium', 'Text', '100', false],
+      ['UtmCampaign', 'Text', '100', false],
+    ],
+  ],
+  [
+    'Pago',
+    [
+      ['EstadoPago', 'Text', '20', true, 'PENDIENTE'],
+      ['PlanPago', 'Text', '12', false],
+    ],
+  ],
+  [
+    'Preguntas y ayuda',
+    [
+      ['ComoNosConocio', 'Text', '30', false],
+      ['MotivoEleccion', 'Text', '30', false],
+      ['CanalPreferido', 'Text', '30', false],
+      ['SolicitaAyuda', 'Boolean', '', false, 'False'],
+    ],
+  ],
+  [
+    'Fechas',
+    [
+      ['FechaCreacion', 'Date', '', true, 'Fecha actual'],
+      ['FechaActualizacion', 'Date', '', true, 'Fecha actual'],
+    ],
+  ],
+];
+
+const ESTADOS = [
+  ['vacio', 'Vacío', 'Cada campo trae un ejemplo. Las ventanas de la casa están apagadas.'],
+  [
+    'error',
+    'Error',
+    'El mensaje sale junto al campo y dice cómo corregirlo. La ventana de ese dato sigue apagada.',
+  ],
+  [
+    'casa',
+    'Segundo paso',
+    'Pocas preguntas a la vez. El valor se escribe o se elige con la barra.',
+  ],
+  ['cargando', 'Cargando', 'El usuario sabe qué está pasando y no puede enviar dos veces.'],
+  ['precio', 'Precio', 'La cotización ya quedó guardada. Aquí elige cada cuánto pagar.'],
+  [
+    'pago',
+    'Pago de prueba',
+    'Hace el papel de la pasarela, porque la API simulada no tiene pantalla de pago.',
+  ],
+  ['rechazo', 'Pago rechazado', 'Reintenta solo el pago. No vuelve a llenar el formulario.'],
+  ['exito', 'Éxito', 'Confirma el pago y después hace tres preguntas opcionales.'],
+];
+
+// Completan la frase «¿Qué pasa si…». [falla, qué hace el servidor, qué ve la persona]
+const FALLOS = [
+  [
+    'Marketing Cloud no responde?',
+    'Intenta hasta 4 veces, con más espera entre cada intento.',
+    '<strong>Estamos preparando tu cotización.</strong>',
+  ],
+  [
+    'Marketing Cloud sigue caído?',
+    'Deja la cotización en la lista de espera y la envía cuando vuelva.',
+    '<strong>Recibimos tus datos.</strong> El precio aparece solo cuando se guarda.',
+  ],
+  [
+    'Marketing Cloud rechaza la fila?',
+    'No insiste, porque repetir no lo arregla. La deja para que el equipo la revise.',
+    '<strong>Nuestro equipo los va a revisar.</strong> No tienes que enviarlos otra vez.',
+  ],
+  [
+    'se vence el token?',
+    'Pide otro y repite la operación.',
+    'Nada distinto. Sigue viendo la carga.',
+  ],
+  [
+    'el servidor se reinicia?',
+    'Todo está en disco. Al volver, sigue con lo que estaba pendiente.',
+    'Conserva su cotización y puede pagar.',
+  ],
+  [
+    'la pasarela se demora?',
+    'Espera hasta 15 segundos.',
+    '<strong>Estamos preparando tu pago.</strong>',
+  ],
+  [
+    'la pasarela no crea el pago?',
+    'Conserva la cotización y permite pedir otro enlace.',
+    '<strong>No pudimos crear el pago.</strong> Tu cotización quedó guardada.',
+  ],
+  [
+    'el usuario se queda sin internet?',
+    'Si el envío se repite, reconoce que es el mismo y no lo duplica.',
+    '<strong>Tus datos siguen aquí:</strong> intenta de nuevo en un momento.',
+  ],
+];
+
+const SEGURIDAD: [Icono, string, string][] = [
+  [
+    'llave',
+    'Las credenciales están en el servidor',
+    'Viven en variables de entorno. El navegador nunca las recibe y no se suben al repositorio.',
+  ],
+  [
+    'ojo',
+    'Los logs no tienen datos personales',
+    'Solo aceptan una lista corta de campos, como el código de la cotización y la respuesta HTTP. No hay dónde escribir una cédula, un celular o un correo.',
+  ],
+  [
+    'candado',
+    'Las cotizaciones en espera se cifran',
+    'Al llegar a Marketing Cloud se borra. Por 24 horas solo quedan, también cifrados, el documento, la marca, el correo y la autorización. Con eso se actualizan el pago y las respuestas.',
+  ],
+  [
+    'permiso',
+    'El servidor valida otra vez',
+    'Revisa todos los campos y rechaza los que tengan código. También calcula el precio, así no se puede cambiar desde el navegador.',
+  ],
+  [
+    'limite',
+    'Hay un límite de envíos',
+    'Cada IP puede hacer 20 por minuto y cada uno puede pesar hasta 10 KB.',
+  ],
+];
+
+const LIMITES: [string, string][] = [
+  [
+    'Verificar la identidad',
+    'Quien conozca la cédula de otra persona podría reemplazar su cotización. Se resolvería con un código enviado al celular.',
+  ],
+  [
+    'La confirmación del pago',
+    'La pasarela de la prueba crea el enlace, pero no tiene pantalla de pago ni avisa cuando alguien paga. Esas dos partes están simuladas y la pantalla lo dice. Con una real, el usuario iría directo al enlace y el servidor esperaría una notificación firmada.',
+  ],
+  [
+    'La retención',
+    'Falta confirmar si Marketing Cloud los cuenta desde que se crea la fila o desde que se actualiza.',
+  ],
+];
+
+// Todo salió de la misma prueba.
+const EVIDENCIA: [string, number, number, string, string, string][] = [
+  [
+    'espera.jpg',
+    1600,
+    1000,
+    'Llega una cotización con el servicio apagado',
+    'El usuario ve que sus datos llegaron y que no tiene que enviarlos otra vez.',
+    'Cotizador de Jelpit con el mensaje Recibimos tus datos',
+  ],
+  [
+    'cifrado.webp',
+    1926,
+    1034,
+    'Tras cuatro intentos, pasa a la lista de espera',
+    'En el disco no se lee su nombre, su cédula ni su correo.',
+    'Terminal de Visual Studio Code: una cotización pendiente con sus datos cifrados',
+  ],
+  [
+    'vuelve.jpg',
+    1600,
+    1000,
+    'El servicio vuelve y el precio aparece solo',
+    'El servidor la envió por su cuenta. No hubo que recargar la página.',
+    'Cotizador de Jelpit con el precio de 19.900 pesos al mes',
+  ],
+  [
+    'borrado.webp',
+    1926,
+    1034,
+    'La copia se borra',
+    'Por 24 horas queda solo lo necesario para actualizar el pago, también cifrado.',
+    'Terminal de Visual Studio Code: la cotización guardada y los datos en espera borrados',
+  ],
+  [
+    'registro.webp',
+    2640,
+    930,
+    'El registro lo confirma',
+    'La primera línea es la cotización que llega. La última, cuando quedó guardada. No aparece la cédula, el celular ni el correo.',
+    'Registro del servidor en Visual Studio Code: lead recibido, intentos fallidos, lead en espera y fila guardada',
+  ],
+];
+
+// Cada pregunta tiene su prueba en la carpeta tests.
+const PREGUNTAS: [string, string][] = [
+  [
+    '¿Y si alguien escribe código en el nombre?',
+    'El formulario muestra el error. Si el envío llega por otro medio, el servidor lo rechaza.',
+  ],
+  [
+    '¿Y si alguien hace doble clic en enviar?',
+    'Queda una sola cotización. El segundo envío trae la misma clave.',
+  ],
+  [
+    '¿Y si una pareja usa el mismo correo?',
+    'Cada uno tiene su fila, porque se reconocen por el documento y no por el correo.',
+  ],
+  [
+    '¿Y si alguien cambia el precio desde el navegador?',
+    'No cambia el cobro. El monto lo calcula el servidor.',
+  ],
+  [
+    '¿Y si el servidor se apaga a la mitad?',
+    'La copia está en disco. Cuando prende, la encuentra y la envía.',
+  ],
+  [
+    '¿Y si la pasarela rechaza el pago?',
+    'La cotización sigue guardada y el usuario puede pedir otro enlace.',
+  ],
+  [
+    '¿Y si alguien lee el registro del servidor?',
+    'Encuentra códigos y fechas. No hay cédulas, celulares, correos ni credenciales.',
+  ],
+];
+
+const YO: [string, string][] = [
+  ['Definí el recorrido', 'Dos pasos, el precio antes del pago y las preguntas al final.'],
+  ['Tomé las decisiones', 'La Data Extension, qué hacer con cada falla y las herramientas.'],
+  ['Revisé las pantallas', 'Pedí cambios de diseño, de textos y de jerarquía.'],
+  ['Verifiqué el código', 'Antes de entregarlo.'],
+];
+
+const SUPUESTOS = [
+  [
+    'Los colores son provisionales',
+    'El paquete de la prueba no traía el archivo de Figma y lo solicité el 7 de diciembre. Los de Jelpit salen de una pieza de la marca y los de Seguros Bolívar son una propuesta. Al recibir el archivo, solo cambian los tokens.',
+  ],
+  [
+    'El plan semestral y el anual',
+    'La prueba da un precio de $19.900 al mes. Estos dos se agregaron y multiplican ese valor, sin descuentos.',
+  ],
+  [
+    'La lista de ciudades',
+    'La prueba no la traía. Se incluyeron 20 ciudades principales de Colombia.',
+  ],
+];
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta
+      name="description"
+      content="Prueba técnica de Ingeniero de Diseño: un cotizador de seguro de hogar para varias marcas."
+    />
+    <link rel="icon" href="data:," />
+    <title>Cotizador de seguro de hogar | Juan Esteban Camacho</title>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">
+      Ir al contenido
+    </a>
+    <header class="barra">
+      <a class="autor" href="#inicio">
+        Juan Esteban Camacho
+      </a>
+      <nav aria-label="Secciones">
+        {SECCIONES.map(([id, nombre]) => (
+          <a href={`#${id}`}>{nombre}</a>
+        ))}
+      </nav>
+    </header>
+
+    <main id="contenido">
+      <section class="portada" id="inicio">
+        <div class="titulo">
+          <h1>
+            Cotizador de <br />
+            seguro de hogar
+          </h1>
+          <p>
+            El usuario deja sus datos, ve cuánto le cuesta el seguro y paga. El mismo formulario
+            sirve para Seguros Bolívar y para Jelpit.
+          </p>
+          <a class="boton" href="#reto">
+            Ver recorrido
+          </a>
+        </div>
+        <div class="vidrio" aria-hidden="true">
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
+        <dl class="ficha">
+          <div>
+            <dt>Presenta</dt>
+            <dd>Juan Esteban Camacho</dd>
+          </div>
+          <div>
+            <dt>Prueba técnica</dt>
+            <dd>Ingeniero de Diseño</dd>
+          </div>
+          <div>
+            <dt>Fecha de entrega</dt>
+            <dd>8 de diciembre de 2026</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="bloque" id="reto">
+        <div class="enunciado">
+          <h2>El reto</h2>
+          <p class="declara">
+            Grupo Bolívar necesita un formulario de seguro de hogar para varias marcas, conectado a
+            Marketing Cloud y al pago. <em>Sin perder ni duplicar cotizaciones.</em>
+          </p>
+        </div>
+        <figure class="vitrina">
+          <img
+            src="/fotos/portatil.webp"
+            width="1523"
+            height="1032"
+            loading="lazy"
+            alt="El cotizador de Seguros Bolívar abierto en un computador portátil"
+          />
+        </figure>
+        <ul class="reto">
+          {RETO.map(([imagen, alt, titulo, texto]) => (
+            <li>
+              <a
+                class="foto"
+                href={imagen}
+                data-ampliar
+                aria-label={`Ampliar la captura: ${titulo}`}
+              >
+                <img src={imagen} width="1600" height="1000" loading="lazy" alt={alt} />
+              </a>
+              <h3>{titulo}</h3>
+              <p>{texto}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="bloque gris" id="solucion">
+        <div class="solucion">
+          <div class="fijo">
+            <h2>Con qué se hizo</h2>
+            <p class="idea">
+              <strong>Astro para la página y el servidor.</strong> El formulario es un componente
+              aparte.
+            </p>
+          </div>
+          <dl class="herramientas">
+            {HERRAMIENTAS.map(([nombre, uso]) => (
+              <div>
+                <dt>{nombre}</dt>
+                <dd>{uso}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div class="editor">
+          <fieldset class="opciones" data-codigos>
+            <legend class="subtitulo">El código</legend>
+            {CODIGO.map(([id, nombre, archivo, texto], i) => (
+              <label>
+                <input type="radio" name="codigo" value={id} checked={i === 0} />
+                <span>
+                  <b>{nombre}</b>
+                  <span class="abre">
+                    <span>
+                      {texto} <code>{archivo}</code>
+                    </span>
+                  </span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <div class="pantallas">
+            {CODIGO.map(([id, nombre, archivo, texto], i) => (
+              <figure data-codigo={id} hidden={i > 0}>
+                <a
+                  href={`/pruebas/codigo-${id}.webp`}
+                  data-ampliar
+                  aria-label={`Ampliar la captura: ${nombre}`}
+                >
+                  <img
+                    src={`/pruebas/codigo-${id}.webp`}
+                    width="1980"
+                    height="1230"
+                    loading="lazy"
+                    alt={`Visual Studio Code con el archivo ${archivo}`}
+                  />
+                </a>
+                <figcaption class="en-papel">
+                  <strong>{nombre}.</strong> {texto}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="bloque" id="arquitectura">
+        <div class="intro">
+          <h2>Arquitectura</h2>
+          <p class="idea">
+            El navegador <strong>solo habla con el servidor</strong>. El servidor se comunica con
+            Marketing Cloud y con la pasarela de pago.
+          </p>
+        </div>
+        <div class="mapa">
+          <div class="banda">
+            <h3>El servidor</h3>
+            <p>
+              <span set:html={icono('candado')} />
+              Las credenciales solo están aquí
+            </p>
+          </div>
+          <ol class="etapas">
+            {ETAPAS.map((e) => (
+              <li>
+                <div class="escena">
+                  <h3>{e.titulo}</h3>
+                  <div class="recorte">
+                    <img
+                      src={`/capturas/seguros-bolivar-${e.captura}.jpg`}
+                      width="1920"
+                      height="1200"
+                      loading="lazy"
+                      alt={e.alt}
+                    />
+                  </div>
+                </div>
+                <p class:list={['via', { sube: e.sube }]}>
+                  <span>{e.viaja}</span>
+                </p>
+                <div class="accion">
+                  <span set:html={icono(e.hace)} />
+                  <p>{e.servidor}</p>
+                </div>
+                <p class="via">
+                  <span>{e.entrega}</span>
+                </p>
+                <div class="destino">
+                  <span set:html={icono(e.icono)} />
+                  <p>
+                    <strong>{e.destino}</strong>
+                    <span>{e.detalle}</span>
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section class="bloque gris" id="data-extension">
+        <div class="intro">
+          <h2>Data Extension</h2>
+          <p class="idea">
+            <strong>Así queda una persona en Marketing Cloud.</strong> Si vuelve a cotizar en
+            Jelpit, se actualiza esta fila. Si cotiza en Seguros Bolívar, <em>se crea otra</em>.
+          </p>
+        </div>
+        <div class="fila">
+          <h3>
+            <code>LEADS_HOGAR</code>
+            <span>Es el nombre de la tabla y también su external key</span>
+          </h3>
+          {FILA.map((f) => (
+            <div class="parte">
+              <h4>{f.titulo}</h4>
+              <dl>
+                {f.campos.map(([campo, valor]) => (
+                  <div>
+                    <dt>
+                      <code>{campo}</code>
+                    </dt>
+                    <dd>{valor}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p set:html={f.texto} />
+            </div>
+          ))}
+        </div>
+        <div class="ejemplo-filas">
+          <h3 class="subtitulo">Cómo se evitan los duplicados</h3>
+          <div class="tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">La misma persona</th>
+                  <th scope="col">Qué pasa en la tabla</th>
+                  <th scope="col">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {DUPLICADOS.map(([hace, pasa, total]) => (
+                  <tr>
+                    <td>
+                      <strong>{hace}</strong>
+                    </td>
+                    <td>{pasa}</td>
+                    <td class="total">{total}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <details class="campos">
+          <summary>
+            <span class="subtitulo">Ver los 25 campos</span>
+          </summary>
+          <div class="columnas">
+            {[CAMPOS.slice(0, 3), CAMPOS.slice(3)].map((parte, n) => (
+              <div class="tabla">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Campo</th>
+                      <th scope="col">Tipo</th>
+                      <th scope="col">Longitud</th>
+                      <th scope="col">Obligatorio</th>
+                      <th scope="col">Por defecto</th>
+                    </tr>
+                  </thead>
+                  {parte.map(([grupo, campos]) => (
+                    <tbody>
+                      <tr class="grupo">
+                        <th colspan="5" scope="rowgroup">
+                          {grupo}
+                        </th>
+                      </tr>
+                      {campos.map(([campo, tipo, largo, obligatorio, defecto]) => (
+                        <tr>
+                          <td>
+                            <code>{campo}</code>
+                          </td>
+                          <td>{tipo}</td>
+                          <td>{largo}</td>
+                          <td>{obligatorio ? 'Sí' : 'No'}</td>
+                          <td>{defecto}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  ))}
+                </table>
+                {n === 0 && (
+                  <p class="pie">
+                    <code>NumeroDocumento</code> es Text porque puede tener 12 dígitos y Number
+                    borra los ceros del inicio. El formulario solo deja escribir números.{' '}
+                    <code>ValorInmueble</code> es Decimal porque Number llega hasta 2.147 millones y
+                    el formulario acepta hasta 3.000 millones.
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </details>
+      </section>
+
+      <section class="bloque" id="componente">
+        <div class="visor">
+          <div class="intro">
+            <h2>Componente</h2>
+            <p class="idea">
+              A la izquierda, Seguros Bolívar. A la derecha, Jelpit. Es{' '}
+              <strong>el mismo formulario</strong>.{' '}
+              <span class="en-pantalla">Mueve la barra para comparar.</span>
+            </p>
+          </div>
+          <fieldset class="selector" data-estados>
+            <legend>Elige un estado</legend>
+            <div>
+              {ESTADOS.map(([id, nombre], i) => (
+                <label>
+                  <input type="radio" name="estado" value={id} checked={i === 0} />
+                  <span>{nombre}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div class="estados">
+            {ESTADOS.map(([id, nombre, texto], i) => (
+              <div class="estado" data-estado={id} hidden={i > 0}>
+                <p data-nombre={nombre}>{texto}</p>
+                <div class="comparar">
+                  {[
+                    ['jelpit', 'Jelpit'],
+                    ['seguros-bolivar', 'Seguros Bolívar'],
+                  ].map(([marca, titulo]) => (
+                    <figure class={marca}>
+                      <img
+                        src={`/capturas/${marca}-${id}.jpg`}
+                        width="1920"
+                        height="1200"
+                        loading="lazy"
+                        alt={`Cotizador de ${titulo}, estado: ${nombre.toLowerCase()}`}
+                      />
+                      <figcaption>{titulo}</figcaption>
+                    </figure>
+                  ))}
+                  <span class="corte" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M9 7l-5 5 5 5M15 7l5 5-5 5" />
+                    </svg>
+                  </span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="50"
+                    aria-label="Comparar Seguros Bolívar y Jelpit"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="nueva-marca">
+          <figure>
+            <img
+              src="/capturas/ejemplo-vacio.jpg"
+              width="1920"
+              height="1200"
+              loading="lazy"
+              alt="El mismo cotizador con una marca inventada, en azul y amarillo, con una foto de una pareja en lugar de la casa"
+            />
+          </figure>
+          <div>
+            <div>
+              <h3 class="subtitulo">Esta marca es inventada</h3>
+              <p>
+                Se creó para probar el cambio de marca. Tiene otros colores, otra letra, bordes
+                rectos y una foto en lugar de la casa. El formulario y la lógica del servidor no
+                cambiaron.
+              </p>
+            </div>
+            <ol class="pasos">
+              <li>
+                Se copia un archivo de <code>src/temas</code> y se cambian los valores.
+                <pre><code>{`cotizador-hogar[marca='nueva-marca'] {
+  --ch-color-primario: #1f3fc4;
+  --ch-radio-boton: 2px;
+  --ch-foto: url('/fotos/nueva.webp');
+  /* y los demás tokens */
+}`}</code></pre>
+              </li>
+              <li>
+                Se agrega el nombre en <code>src/temas/todos.css</code> y en{' '}
+                <code>src/lib/catalogos.ts</code>.
+              </li>
+              <li>
+                Se pone la etiqueta con ese nombre.
+                <pre><code>{`<cotizador-hogar marca="nueva-marca"></cotizador-hogar>`}</code></pre>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="noche" id="fallos">
+        <div class="arco">
+          <div class="escenario">
+            <div class="intro">
+              <h2>Fallos y seguridad</h2>
+              <p class="idea">
+                <strong>Primero se guarda la cotización y después se envía.</strong> Por eso,{' '}
+                <em>si algo falla, sigue ahí</em>.
+              </p>
+            </div>
+            <p class="que-pasa" aria-hidden="true">
+              ¿Qué pasa si…
+            </p>
+            <ol class="fallos" aria-label="¿Qué pasa si…">
+              {FALLOS.map(([falla, hace, ve], i) => (
+                <li>
+                  <button type="button" aria-label={`Ver: ${falla}`}>
+                    {i + 1}
+                  </button>
+                  <div class="caso">
+                    <h3>{falla}</h3>
+                    <dl>
+                      <div>
+                        <dt>El servidor</dt>
+                        <dd>{hace}</dd>
+                      </div>
+                      <div>
+                        <dt>El usuario ve</dt>
+                        <dd set:html={ve} />
+                      </div>
+                    </dl>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+        <div class="proteccion">
+          <h3>Cómo se protegen los datos de los usuarios</h3>
+          <dl class="seguridad">
+            {SEGURIDAD.map(([i, titulo, texto]) => (
+              <div>
+                <dt>
+                  <span set:html={icono(i)} />
+                  {titulo}
+                </dt>
+                <dd>{texto}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div class="pendientes">
+          <h3 class="subtitulo">Lo que todavía no resuelve</h3>
+          <dl>
+            {LIMITES.map(([titulo, texto]) => (
+              <div>
+                <dt>{titulo}</dt>
+                <dd>{texto}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section class="bloque" id="pruebas">
+        <div class="editor momentos">
+          <div class="intro">
+            <h2>Pruebas</h2>
+            <p class="idea">
+              Se apagó el Marketing Cloud simulado y se llenó el formulario.{' '}
+              <em>La cotización no se perdió.</em> Esto fue lo que pasó.
+            </p>
+          </div>
+          <fieldset class="opciones" data-momentos>
+            <legend class="subtitulo">Paso a paso</legend>
+            {EVIDENCIA.map(([archivo, , , titulo, texto], i) => (
+              <label>
+                <input type="radio" name="momento" value={archivo} checked={i === 0} />
+                <span>
+                  <b>{titulo}</b>
+                  <span class="abre">
+                    <span>{texto}</span>
+                  </span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <div class="pantallas">
+            {EVIDENCIA.map(([archivo, ancho, alto, titulo, texto, alt], i) => (
+              <figure data-momento={archivo} hidden={i > 0}>
+                <a
+                  href={`/pruebas/${archivo}`}
+                  data-ampliar
+                  aria-label={`Ampliar la captura: ${titulo}`}
+                >
+                  <img
+                    src={`/pruebas/${archivo}`}
+                    width={ancho}
+                    height={alto}
+                    loading="lazy"
+                    alt={alt}
+                  />
+                </a>
+                <figcaption class="en-papel">
+                  <strong>
+                    {i + 1}. {titulo}.
+                  </strong>{' '}
+                  {texto}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+        <div class="preguntas">
+          <figure class="fijo">
+            <a
+              href="/pruebas/codigo-prueba.webp"
+              data-ampliar
+              aria-label="Ampliar la captura: las pruebas"
+            >
+              <img
+                src="/pruebas/codigo-prueba.webp"
+                width="1980"
+                height="1230"
+                loading="lazy"
+                alt="Visual Studio Code con el código de varias pruebas"
+              />
+            </a>
+            <figcaption>
+              Cada pregunta tiene su prueba escrita. Se repiten con <code>npm test</code> y en
+              segundos muestran si un cambio dañó algo. Las pantallas se revisaron aparte, en el
+              navegador.
+            </figcaption>
+          </figure>
+          <div>
+            <h3 class="subtitulo">Qué más se probó</h3>
+            {PREGUNTAS.map(([pregunta, respuesta], i) => (
+              <details name="pregunta" open={i === 0}>
+                <summary>{pregunta}</summary>
+                <p>{respuesta}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="bloque gris" id="ia">
+        <div class="intro">
+          <h2>Uso de IA</h2>
+          <p class="idea">
+            <strong>Decidí qué construir y verifiqué el código.</strong> Claude Code lo escribió y
+            ChatGPT hizo imágenes.
+          </p>
+        </div>
+        <div class="usos">
+          <figure class="chatgpt">
+            <img
+              src="/fotos/ejemplo.webp"
+              width="1448"
+              height="1086"
+              loading="lazy"
+              alt="Una pareja sonríe con una casa pequeña y unas llaves en la mano"
+            />
+            <figcaption>
+              <h3>ChatGPT</h3>
+              <p>Generó imágenes, como esta pareja y el portátil del inicio.</p>
+            </figcaption>
+          </figure>
+          <div class="claude">
+            <h3>Claude Code</h3>
+            <dl>
+              <div>
+                <dt>Construyó</dt>
+                <dd>Escribió el código del formulario, del servidor y de esta página.</dd>
+              </div>
+              <div>
+                <dt>Comprobó</dt>
+                <dd>
+                  Escribió y corrió las pruebas: servicios caídos, pagos rechazados y envíos
+                  repetidos.
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+        <dl class="yo">
+          {YO.map(([titulo, texto]) => (
+            <div>
+              <dt>{titulo}</dt>
+              <dd>{texto}</dd>
+            </div>
+          ))}
+        </dl>
+        <div class="asumido">
+          <h3 class="subtitulo">Lo que se asumió</h3>
+          <dl>
+            {SUPUESTOS.map(([titulo, texto]) => (
+              <div>
+                <dt>{titulo}</dt>
+                <dd>{texto}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section class="bloque naranja" id="anexos">
+        <h2>Anexos</h2>
+        <ul class="anexos">
+          <li>
+            <h3>Repositorio</h3>
+            <p>El código y los pasos para correrlo en tu computador.</p>
+            {REPOSITORIO ? (
+              <a class="boton" href={REPOSITORIO}>
+                Abrir el repositorio
+              </a>
+            ) : (
+              <p class="pendiente">Enlace pendiente</p>
+            )}
+          </li>
+          <li>
+            <h3>Video</h3>
+            <p>
+              Una cotización de principio a fin, una persona que cotiza dos veces y dos errores.
+            </p>
+            <video
+              controls
+              playsinline
+              preload="none"
+              poster="/video/portada.webp"
+              src="/video/cotizador.mp4"
+              width="1920"
+              height="1080"
+              aria-label="Video del cotizador, con textos en pantalla y sin voz"
+            />
+            <div class="en-papel">
+              {VIDEO ? (
+                <a class="boton" href={VIDEO}>
+                  Ver el video
+                </a>
+              ) : (
+                <p class="pendiente">Enlace pendiente</p>
+              )}
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section id="probar" aria-labelledby="titulo-probar">
+        <div class="bloque prueba">
+          <div class="intro">
+            <h2 id="titulo-probar">Pruébalo</h2>
+            <p class="idea">
+              Inventa los datos: <em>no se cobra nada</em>. A veces verás un error, porque los
+              servicios de prueba fallan a propósito.
+            </p>
+          </div>
+          <fieldset class="selector" data-marcas>
+            <legend>Elige una marca</legend>
+            <div>
+              {MARCAS.map((m, i) => (
+                <label>
+                  <input type="radio" name="marca-viva" value={m} checked={i === 0} />
+                  <span>{NOMBRES_MARCA[m]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+        <div class="vivo">
+          {MARCAS.map((m, i) => (
+            <cotizador-hogar marca={m} hidden={i > 0}>
+              <span slot="marca">{NOMBRES_MARCA[m]}</span>
+            </cotizador-hogar>
+          ))}
+        </div>
+        <noscript>
+          <p class="bloque">Activa JavaScript en tu navegador para probar el formulario.</p>
+        </noscript>
+      </section>
+    </main>
+
+    <dialog class="lupa" aria-label="Captura ampliada">
+      <div>
+        <p></p>
+        <button type="button">Cerrar</button>
+      </div>
+      <img alt="" />
+    </dialog>
+
+    <script>
+      import '../componentes/cotizador-hogar';
+      import '../lib/presentacion';
+    </script>
+  </body>
+</html>

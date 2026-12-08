@@ -1,0 +1,32 @@
+/* Tokens de una marca inventada. Demuestra que el formulario cambia de marca sin tocar su código. */
+@import '@fontsource-variable/archivo';
+
+cotizador-hogar[marca='ejemplo'] {
+  --ch-color-primario: #1f3fc4;
+  --ch-color-sobre-primario: #ffffff;
+  --ch-color-boton: #14193a;
+  --ch-color-boton-activo: #1f3fc4;
+  --ch-color-sobre-boton: #ffffff;
+  --ch-color-suave: #e9edfc;
+  --ch-color-fondo: #ffffff;
+  --ch-color-campo: #ffffff;
+  --ch-color-texto: #14193a;
+  --ch-color-texto-suave: #535a78;
+  --ch-color-borde: #7f86a3;
+  --ch-color-borde-suave: #cbd3ee;
+  --ch-color-error: #b3261e;
+  --ch-color-exito: #1f3fc4;
+  --ch-fuente: 'Archivo Variable', system-ui, sans-serif;
+  --ch-radio-campo: 2px;
+  --ch-radio-boton: 2px;
+  --ch-radio-panel: 4px;
+
+  /* Escena: una foto en lugar de la casa. */
+  --ch-foto: url('/fotos/ejemplo.webp');
+  --ch-color-sobre-cielo: #14193a;
+  --ch-cielo-alto: #ffd447;
+  --ch-cielo-bajo: #ffd447;
+  --ch-colina-cerca: #ffd447;
+  --ch-trazo: transparent;
+  --ch-trazo-ancho: 0rem;
+}

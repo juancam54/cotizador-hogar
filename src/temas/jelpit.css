@@ -1,0 +1,39 @@
+/* Tokens de Jelpit. PROVISIONALES: salen de una pieza pública de la marca y se reemplazan con las variables del Figma. */
+cotizador-hogar[marca='jelpit'] {
+  --ch-color-primario: #5b2391;
+  --ch-color-sobre-primario: #ffffff;
+  --ch-color-boton: #00e56a;
+  --ch-color-boton-activo: #00cc5e;
+  --ch-color-sobre-boton: #2a0a4a;
+  --ch-color-suave: #f2eafa;
+  --ch-color-fondo: #ffffff;
+  --ch-color-campo: #faf7fd;
+  --ch-color-texto: #260b42;
+  --ch-color-texto-suave: #655078;
+  --ch-color-borde: #9482a8;
+  --ch-color-borde-suave: #dccdec;
+  --ch-color-error: #b3261e;
+  --ch-color-exito: #087a3e;
+  --ch-fuente: 'Urbanist Variable', system-ui, sans-serif;
+  --ch-radio-campo: 18px;
+  --ch-radio-boton: 999px;
+  --ch-radio-panel: 32px;
+
+  /* Escena: la casa al anochecer. */
+  --ch-color-sobre-cielo: #ffffff;
+  --ch-cielo-alto: #42136f;
+  --ch-cielo-bajo: #a765d4;
+  --ch-astro: #f6e9ff;
+  --ch-nube: transparent;
+  --ch-trazo: #00e56a;
+  --ch-trazo-ancho: 7rem;
+  --ch-colina-lejos: #8846bd;
+  --ch-colina-medio: #642a99;
+  --ch-colina-cerca: #39105f;
+  --ch-foto: none;
+  --ch-casa-pared: #ffffff;
+  --ch-casa-lado: #e5d5f3;
+  --ch-casa-techo: #22073c;
+  --ch-ventana: #8f70ab;
+  --ch-luz: #00e56a;
+}
